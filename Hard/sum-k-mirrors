@@ -1,0 +1,68 @@
+class Solution {
+    public long kMirror(int k, int n) {
+        long sum = 0;
+        int count = 0;
+        long len = 1;
+
+        while (count < n) {
+            // generate odd length palindromes
+            for (long i = (long)Math.pow(10, len - 1); 
+                 i < Math.pow(10, len) && count < n; i++) {
+
+                long pal = createPalindrome(i, true);
+
+                if (isPalindrome(convertBase(pal, k))) {
+                    sum += pal;
+                    count++;
+                }
+            }
+
+            // generate even length palindromes
+            for (long i = (long)Math.pow(10, len - 1); 
+                 i < Math.pow(10, len) && count < n; i++) {
+
+                long pal = createPalindrome(i, false);
+
+                if (isPalindrome(convertBase(pal, k))) {
+                    sum += pal;
+                    count++;
+                }
+            }
+
+            len++;
+        }
+
+        return sum;
+    }
+
+    // create palindrome from half
+    private long createPalindrome(long num, boolean odd) {
+        long res = num;
+        if (odd) num /= 10;
+
+        while (num > 0) {
+            res = res * 10 + (num % 10);
+            num /= 10;
+        }
+        return res;
+    }
+
+    // convert number to base k string
+    private String convertBase(long num, int k) {
+        StringBuilder sb = new StringBuilder();
+        while (num > 0) {
+            sb.append(num % k);
+            num /= k;
+        }
+        return sb.toString();
+    }
+
+    // check palindrome string
+    private boolean isPalindrome(String s) {
+        int i = 0, j = s.length() - 1;
+        while (i < j) {
+            if (s.charAt(i++) != s.charAt(j--)) return false;
+        }
+        return true;
+    }
+}
