@@ -1,0 +1,24 @@
+#include <vector>
+
+class Solution {
+public:
+    std::vector<bool> pathExistenceQueries(int n, std::vector<int>& nums, int maxDiff, std::vector<std::vector<int>>& queries) {
+        std::vector<int> group(n, 0);
+        int current_group = 0;
+        
+        for (int i = 1; i < n; ++i) {
+            if (nums[i] - nums[i-1] > maxDiff) {
+                current_group++;
+            }
+            group[i] = current_group;
+        }
+        
+        std::vector<bool> ans;
+        ans.reserve(queries.size());
+        for (const auto& query : queries) {
+            ans.push_back(group[query[0]] == group[query[1]]);
+        }
+        
+        return ans;
+    }
+};
