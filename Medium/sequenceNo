@@ -1,0 +1,25 @@
+class Solution {
+    public int lengthAfterTransformations(String s, int t) {
+        final int MOD = 1_000_000_007;
+        long[] cnt = new long[26];
+        for (char c : s.toCharArray()) cnt[c - 'a']++;
+
+        for (int step = 0; step < t; step++) {
+            long[] next = new long[26];
+            for (int c = 0; c < 26; c++) {
+                if (cnt[c] == 0) continue;
+                if (c == 25) { // 'z' -> "ab"
+                    next[0] = (next[0] + cnt[c]) % MOD;
+                    next[1] = (next[1] + cnt[c]) % MOD;
+                } else {
+                    next[c + 1] = (next[c + 1] + cnt[c]) % MOD;
+                }
+            }
+            cnt = next;
+        }
+
+        long ans = 0;
+        for (long x : cnt) ans = (ans + x) % MOD;
+        return (int) ans;
+    }
+}
