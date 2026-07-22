@@ -1,0 +1,86 @@
+class Group {
+    int start, length;
+    Group(int start, int length) { this.start = start; this.length = length; }
+}
+
+class SparseTable {
+    private final int[][] st; // st[k][j] = max over nums[j .. j+2^k-1]
+
+    SparseTable(int[] nums) {
+        int n = nums.length;
+        int levels = 32 - Integer.numberOfLeadingZeros(Math.max(n, 1)) + 1;
+        st = new int[levels][n];
+        if (n > 0) System.arraycopy(nums, 0, st[0], 0, n);
+        for (int k = 1; k < levels; k++) {
+            int half = 1 << (k - 1);
+            for (int j = 0; j + (1 << k) <= n; j++)
+                st[k][j] = Math.max(st[k - 1][j], st[k - 1][j + half]);
+        }
+    }
+
+    int query(int l, int r) { // inclusive, l<=r
+        int k = 31 - Integer.numberOfLeadingZeros(r - l + 1);
+        return Math.max(st[k][l], st[k][r - (1 << k) + 1]);
+    }
+}
+
+class Solution {
+    public List<Integer> maxActiveSectionsAfterTrade(String s, int[][] queries) {
+        int n = s.length();
+        int ones = 0;
+        for (int i = 0; i < n; i++) if (s.charAt(i) == '1') ones++;
+
+        // build zero groups + index map
+        List<Group> zg = new ArrayList<>();
+        int[] idx = new int[n]; // idx[i] = which zero-group char i belongs to, -1 if it's a '1'
+        for (int i = 0; i < n; i++) {
+            if (s.charAt(i) == '0') {
+                if (i > 0 && s.charAt(i - 1) == '0') zg.get(zg.size() - 1).length++;
+                else zg.add(new Group(i, 1));
+                idx[i] = zg.size() - 1;
+            } else idx[i] = -1;
+        }
+
+        List<Integer> ans = new ArrayList<>();
+        if (zg.isEmpty()) {
+            for (int[] q : queries) ans.add(ones);
+            return ans;
+        }
+
+        // merge lengths between consecutive zero groups
+        int[] merge = new int[zg.size() - 1];
+        for (int i = 0; i < merge.length; i++)
+            merge[i] = zg.get(i).length + zg.get(i + 1).length;
+        SparseTable st = merge.length > 0 ? new SparseTable(merge) : null;
+
+        for (int[] q : queries) {
+            int l = q[0], r = q[1];
+            int best = ones;
+
+            // leftover length of the zero-group touching l (from l to its end)
+            int left = idx[l] == -1 ? -1 : zg.get(idx[l]).length - (l - zg.get(idx[l]).start);
+            // leftover length of the zero-group touching r (from its start to r)
+            int right = idx[r] == -1 ? -1 : r - zg.get(idx[r]).start + 1;
+
+            int startAdj = idx[l] + 1;
+            int endAdj = (s.charAt(r) == '1' ? idx[r] : idx[r] - 1) - 1;
+
+            if (s.charAt(l) == '0' && s.charAt(r) == '0' && idx[l] + 1 == idx[r]) {
+                best = Math.max(best, ones + left + right);
+            } else if (st != null && startAdj <= endAdj) {
+                best = Math.max(best, ones + st.query(startAdj, endAdj));
+            }
+
+            if (s.charAt(l) == '0' &&
+                idx[l] + 1 <= (s.charAt(r) == '1' ? idx[r] : idx[r] - 1)) {
+                best = Math.max(best, ones + left + zg.get(idx[l] + 1).length);
+            }
+            if (s.charAt(r) == '0' && idx[l] < idx[r] - 1) {
+                best = Math.max(best, ones + right + zg.get(idx[r] - 1).length);
+            }
+
+            ans.add(best);
+        }
+        return ans;
+    }
+}
