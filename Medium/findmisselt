@@ -1,0 +1,16 @@
+class Solution {
+public java.util.List<Integer> findMissingElements(int[] nums) {
+java.util.Arrays.sort(nums);
+java.util.List<Integer> res = new java.util.ArrayList<>();
+
+
+    for (int i = nums[0]; i <= nums[nums.length - 1]; i++) {
+        if (java.util.Arrays.binarySearch(nums, i) < 0) {
+            res.add(i);
+        }
+    }
+
+    return res;
+}
+
+}
