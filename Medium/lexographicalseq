@@ -1,0 +1,40 @@
+class Solution {
+    public int[] validSequence(String word1, String word2) {
+        int n = word1.length(), m = word2.length();
+        int[] last = new int[m];
+        
+        // Step 1: fill last[]
+        int i = n - 1, j = m - 1;
+        while (i >= 0 && j >= 0) {
+            if (word1.charAt(i) == word2.charAt(j)) {
+                last[j] = i;
+                j--;
+            }
+            i--;
+        }
+        
+        // If we couldn't match all normally, still possible with 1 mismatch
+        
+        int[] ans = new int[m];
+        boolean usedMismatch = false;
+        
+        i = 0;
+        j = 0;
+        
+        while (i < n && j < m) {
+            if (word1.charAt(i) == word2.charAt(j)) {
+                ans[j++] = i;
+            } else if (!usedMismatch) {
+                // Check if safe to use mismatch
+                if (j == m - 1 || i < last[j + 1]) {
+                    usedMismatch = true;
+                    ans[j++] = i;
+                }
+            }
+            i++;
+        }
+        
+        if (j < m) return new int[0];
+        return ans;
+    }
+}
