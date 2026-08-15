@@ -1,0 +1,12 @@
+class Solution {
+    public int longestSubsequence(int[] nums) {
+        int xorAll = 0;
+        boolean hasNonZero = false;
+        for (int n : nums) {
+            xorAll ^= n;
+            if (n != 0) hasNonZero = true;
+        }
+        if (!hasNonZero) return 0;
+        return xorAll != 0 ? nums.length : nums.length - 1;
+    }
+}
