@@ -1,0 +1,44 @@
+class Solution {
+    public String lexGreaterPermutation(String s, String target) {
+        int n = s.length();
+        int[] count = new int[26];
+        for (char ch : s.toCharArray()) count[ch - 'a']++;
+
+        int bestI = -1;
+        char bestC = 0;
+        int[] bestCount = null;
+
+        for (int i = 0; i < n; i++) {
+            int t = target.charAt(i) - 'a';
+
+            // Try branching here: smallest available char strictly > target[i]
+            for (int c = t + 1; c < 26; c++) {
+                if (count[c] > 0) {
+                    bestI = i;
+                    bestC = (char) ('a' + c);
+                    bestCount = count.clone();
+                    bestCount[c]--;
+                    break;
+                }
+            }
+
+            // Try to extend exact-match prefix
+            if (count[t] > 0) {
+                count[t]--;
+            } else {
+                break; // can't match target[i] exactly, stop
+            }
+        }
+
+        if (bestI == -1) return "";
+
+        StringBuilder sb = new StringBuilder();
+        sb.append(target, 0, bestI);
+        sb.append(bestC);
+        for (int c = 0; c < 26; c++) {
+            for (int k = 0; k < bestCount[c]; k++) sb.append((char) ('a' + c));
+        }
+
+        return sb.toString();
+    }
+}
