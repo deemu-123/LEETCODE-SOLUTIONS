@@ -1,0 +1,65 @@
+class Solution {
+    public String lexPalindromicPermutation(String s, String target) {
+        int n = s.length();
+        int[] cnt = new int[26];
+        for (char ch : s.toCharArray()) cnt[ch - 'a']++;
+
+        int numOdd = 0, oddChar = -1;
+        for (int c = 0; c < 26; c++) {
+            if ((cnt[c] & 1) == 1) { numOdd++; oddChar = c; }
+        }
+        if (numOdd > 1) return "";
+
+        int h = n / 2;
+        int[] avail = new int[26];
+        for (int c = 0; c < 26; c++) avail[c] = cnt[c] / 2;
+        char mid = (n % 2 == 1) ? (char) ('a' + oddChar) : 0;
+
+        int[][] history = new int[h + 1][];
+        int[] counts = avail.clone();
+        history[0] = counts.clone();
+        int matchLen = 0;
+        for (int i = 0; i < h; i++) {
+            int c = target.charAt(i) - 'a';
+            if (counts[c] > 0) {
+                counts[c]--;
+                matchLen++;
+                history[i + 1] = counts.clone();
+            } else break;
+        }
+
+        if (matchLen == h) {
+            String half = target.substring(0, h);
+            String candidate = buildPalindrome(half, mid);
+            if (candidate.compareTo(target) > 0) return candidate;
+        }
+
+        int start = (matchLen == h) ? h - 1 : matchLen;
+        for (int p = start; p >= 0; p--) {
+            int[] avCounts = history[p];
+            int tChar = target.charAt(p) - 'a';
+            int found = -1;
+            for (int c = tChar + 1; c < 26; c++) {
+                if (avCounts[c] > 0) { found = c; break; }
+            }
+            if (found != -1) {
+                StringBuilder half = new StringBuilder();
+                half.append(target, 0, p);
+                half.append((char) ('a' + found));
+                int[] rem = avCounts.clone();
+                rem[found]--;
+                for (int c = 0; c < 26; c++)
+                    for (int k = 0; k < rem[c]; k++) half.append((char) ('a' + c));
+                return buildPalindrome(half.toString(), mid);
+            }
+        }
+        return "";
+    }
+
+    private String buildPalindrome(String half, char mid) {
+        StringBuilder sb = new StringBuilder(half);
+        if (mid != 0) sb.append(mid);
+        sb.append(new StringBuilder(half).reverse());
+        return sb.toString();
+    }
+}
