@@ -1,0 +1,16 @@
+class Solution {
+    public boolean uniformArray(int[] nums1) {
+        int n = nums1.length;
+        if (n <= 1) return true;
+
+        int oddCount = 0;
+        for (int x : nums1) {
+            if ((x & 1) != 0) oddCount++;
+        }
+
+        boolean allEvenPossible = (oddCount != 1);  
+        boolean allOddPossible  = (oddCount >= 1);   
+
+        return allEvenPossible || allOddPossible;
+    }
+}
