@@ -1,0 +1,21 @@
+class Solution {
+    public boolean uniformArray(int[] nums1) {
+        int mn = Integer.MAX_VALUE;
+        for (int x : nums1) {
+            if (x % 2 != 0) {
+                mn = Math.min(mn, x);
+            }
+        }
+        // No odd numbers at all -> already uniform (even)
+        if (mn == Integer.MAX_VALUE) {
+            return true;
+        }
+        // Any even number smaller than the minimum odd number breaks it
+        for (int x : nums1) {
+            if (x % 2 == 0 && x < mn) {
+                return false;
+            }
+        }
+        return true;
+    }
+}
