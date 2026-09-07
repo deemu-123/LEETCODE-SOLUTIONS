@@ -1,0 +1,16 @@
+class Solution {
+    public int distinctSubseqII(String s) {
+        final int MOD = 1_000_000_007;
+        int[] end = new int[26];
+        long dp = 1;
+
+        for (char ch : s.toCharArray()) {
+            int idx = ch - 'a';
+            long newDp = (dp * 2 % MOD - end[idx] + MOD) % MOD;
+            end[idx] = (int) dp;
+            dp = newDp;
+        }
+
+        return (int) ((dp - 1 + MOD) % MOD);
+    }
+}
