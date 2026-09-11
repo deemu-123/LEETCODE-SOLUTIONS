@@ -1,0 +1,35 @@
+class Solution {
+    public int totalNumbers(int[] digits) {
+        int[] avail = new int[10];
+        for (int d : digits) {
+            avail[d]++;
+        }
+        
+        int count = 0;
+        
+        for (int n = 100; n < 999; n += 2) {
+            int h = n / 100;
+            int t = (n / 10) % 10;
+            int u = n % 10;
+            
+            int[] need = new int[10];
+            need[h]++;
+            need[t]++;
+            need[u]++;
+            
+            boolean ok = true;
+            for (int d = 0; d < 10; d++) {
+                if (need[d] > avail[d]) {
+                    ok = false;
+                    break;
+                }
+            }
+            
+            if (ok) {
+                count++;
+            }
+        }
+        
+        return count;
+    }
+}
