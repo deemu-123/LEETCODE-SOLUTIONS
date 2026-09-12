@@ -1,0 +1,86 @@
+import java.util.*;
+
+class Solution {
+    public int[] maximumWeight(List<List<Integer>> intervals) {
+        int n = intervals.size();
+
+        // order[] = original indices sorted by right endpoint
+        Integer[] orderBoxed = new Integer[n];
+        for (int i = 0; i < n; i++) orderBoxed[i] = i;
+        Arrays.sort(orderBoxed, (a, b) -> intervals.get(a).get(1) - intervals.get(b).get(1));
+
+        int[] order = new int[n];
+        int[] L = new int[n], R = new int[n], W = new int[n];
+        for (int i = 0; i < n; i++) {
+            order[i] = orderBoxed[i];
+            L[i] = intervals.get(order[i]).get(0);
+            R[i] = intervals.get(order[i]).get(1);
+            W[i] = intervals.get(order[i]).get(2);
+        }
+
+        // prev[i] = (score, index list) using at most k intervals among first i
+        long[] prevScore = new long[n + 1];
+        int[][] prevList = new int[n + 1][];
+        for (int i = 0; i <= n; i++) prevList[i] = new int[0];
+
+        for (int k = 1; k <= 4; k++) {
+            long[] curScore = new long[n + 1];
+            int[][] curList = new int[n + 1][];
+            curList[0] = new int[0];
+
+            for (int i = 1; i <= n; i++) {
+                // option 1: skip interval i
+                long bestScore = curScore[i - 1];
+                int[] bestList = curList[i - 1];
+
+                // option 2: take interval i
+                int l = L[i - 1], w = W[i - 1], idx = order[i - 1];
+                int p = lowerBound(R, i - 1, l); // count of r < l among first i-1
+
+                long candScore = prevScore[p] + w;
+                int[] candList = mergeAndSort(prevList[p], idx);
+
+                if (candScore > bestScore ||
+                    (candScore == bestScore && lexSmaller(candList, bestList))) {
+                    bestScore = candScore;
+                    bestList = candList;
+                }
+
+                curScore[i] = bestScore;
+                curList[i] = bestList;
+            }
+
+            prevScore = curScore;
+            prevList = curList;
+        }
+
+        return prevList[n];
+    }
+
+    // number of elements in R[0..len-1] strictly less than key
+    private int lowerBound(int[] R, int len, int key) {
+        int lo = 0, hi = len;
+        while (lo < hi) {
+            int mid = (lo + hi) >>> 1;
+            if (R[mid] < key) lo = mid + 1;
+            else hi = mid;
+        }
+        return lo;
+    }
+
+    private int[] mergeAndSort(int[] base, int idx) {
+        int[] res = Arrays.copyOf(base, base.length + 1);
+        res[base.length] = idx;
+        Arrays.sort(res);
+        return res;
+    }
+
+    // lexicographic comparison: shorter-and-prefix-equal counts as smaller
+    private boolean lexSmaller(int[] a, int[] b) {
+        int len = Math.min(a.length, b.length);
+        for (int i = 0; i < len; i++) {
+            if (a[i] != b[i]) return a[i] < b[i];
+        }
+        return a.length < b.length;
+    }
+}
