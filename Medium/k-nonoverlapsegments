@@ -1,0 +1,35 @@
+class Solution {
+    static final int MOD = 1_000_000_007;
+
+    public int numberOfSets(int n, int k) {
+      
+        long[] dp0 = new long[k + 1];
+        long[] dp1 = new long[k + 1];
+        dp0[0] = 1;
+
+        for (int i = 1; i <= n; i++) {
+            long[] ndp0 = new long[k + 1];
+            long[] ndp1 = new long[k + 1];
+
+            for (int j = 0; j <= k; j++) {
+                
+                ndp0[j] = (ndp0[j] + dp0[j]) % MOD;
+             
+                ndp1[j] = (ndp1[j] + dp0[j]) % MOD;
+                
+                ndp1[j] = (ndp1[j] + dp1[j]) % MOD;
+
+                if (j + 1 <= k) {
+                   
+                    ndp0[j + 1] = (ndp0[j + 1] + dp1[j]) % MOD;
+                  
+                    ndp1[j + 1] = (ndp1[j + 1] + dp1[j]) % MOD;
+                }
+            }
+            dp0 = ndp0;
+            dp1 = ndp1;
+        }
+
+        return (int) dp0[k];
+    }
+}
