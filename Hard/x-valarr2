@@ -1,0 +1,109 @@
+class Solution {
+    int n, k;
+    int[] prodArr;
+    int[][] cntArr;
+    int[] nums;
+    
+    public int[] resultArray(int[] nums, int k, int[][] queries) {
+        this.n = nums.length;
+        this.k = k;
+        this.nums = nums.clone();
+        prodArr = new int[4 * n];
+        cntArr = new int[4 * n][k * k];
+        build(1, 0, n - 1);
+        
+        int[] result = new int[queries.length];
+        int identity = 1 % k;
+        for (int i = 0; i < queries.length; i++) {
+            int idx = queries[i][0];
+            int val = queries[i][1];
+            int start = queries[i][2];
+            int x = queries[i][3];
+            update(1, 0, n - 1, idx, val);
+            QRes res = query(1, 0, n - 1, start, n - 1);
+            result[i] = res.cnt[identity * k + x];
+        }
+        return result;
+    }
+    
+    void build(int node, int l, int r) {
+        if (l == r) {
+            setLeaf(node, nums[l]);
+            return;
+        }
+        int mid = (l + r) / 2;
+        build(2 * node, l, mid);
+        build(2 * node + 1, mid + 1, r);
+        pull(node);
+    }
+    
+    void setLeaf(int node, int val) {
+        int m = val % k;
+        prodArr[node] = m;
+        int[] cn = cntArr[node];
+        java.util.Arrays.fill(cn, 0);
+        for (int r = 0; r < k; r++) {
+            int x = (r * m) % k;
+            cn[r * k + x] = 1;
+        }
+    }
+    
+    void pull(int node) {
+        int left = 2 * node, right = 2 * node + 1;
+        int pl = prodArr[left];
+        prodArr[node] = (pl * prodArr[right]) % k;
+        int[] cl = cntArr[left], cr = cntArr[right], cn = cntArr[node];
+        for (int r = 0; r < k; r++) {
+            int shifted = (r * pl) % k;
+            int base = r * k;
+            int sbase = shifted * k;
+            for (int x = 0; x < k; x++) {
+                cn[base + x] = cl[base + x] + cr[sbase + x];
+            }
+        }
+    }
+    
+    void update(int node, int l, int r, int pos, int val) {
+        if (l == r) {
+            nums[l] = val;
+            setLeaf(node, val);
+            return;
+        }
+        int mid = (l + r) / 2;
+        if (pos <= mid) update(2 * node, l, mid, pos, val);
+        else update(2 * node + 1, mid + 1, r, pos, val);
+        pull(node);
+    }
+    
+    class QRes {
+        int prod;
+        int[] cnt;
+        QRes(int p, int[] c) { prod = p; cnt = c; }
+    }
+    
+    QRes query(int node, int l, int r, int ql, int qr) {
+        if (ql <= l && r <= qr) {
+            return new QRes(prodArr[node], cntArr[node]);
+        }
+        int mid = (l + r) / 2;
+        if (qr <= mid) return query(2 * node, l, mid, ql, qr);
+        if (ql > mid) return query(2 * node + 1, mid + 1, r, ql, qr);
+        QRes lft = query(2 * node, l, mid, ql, qr);
+        QRes rgt = query(2 * node + 1, mid + 1, r, ql, qr);
+        return combine(lft, rgt);
+    }
+    
+    QRes combine(QRes a, QRes b) {
+        int p = (a.prod * b.prod) % k;
+        int[] c = new int[k * k];
+        for (int r = 0; r < k; r++) {
+            int shifted = (r * a.prod) % k;
+            int base = r * k;
+            int sbase = shifted * k;
+            for (int x = 0; x < k; x++) {
+                c[base + x] = a.cnt[base + x] + b.cnt[sbase + x];
+            }
+        }
+        return new QRes(p, c);
+    }
+}
