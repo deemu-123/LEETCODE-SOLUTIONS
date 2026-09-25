@@ -1,0 +1,58 @@
+class Solution {
+    private String s;
+    private int pos;
+
+    public List<String> braceExpansionII(String expression) {
+        this.s = expression;
+        this.pos = 0;
+        Set<String> result = parseUnion();
+        List<String> ans = new ArrayList<>(result);
+        Collections.sort(ans);
+        return ans;
+    }
+
+    private Set<String> parseUnion() {
+        Set<String> result = new HashSet<>();
+        result.addAll(parseConcat());
+        while (pos < s.length() && s.charAt(pos) == ',') {
+            pos++;
+            result.addAll(parseConcat());
+        }
+        return result;
+    }
+
+    private Set<String> parseConcat() {
+        List<Set<String>> factors = new ArrayList<>();
+        while (pos < s.length() && s.charAt(pos) != ',' && s.charAt(pos) != '}') {
+            factors.add(parseTerm());
+        }
+        Set<String> result = new HashSet<>();
+        result.add("");
+        for (Set<String> factor : factors) {
+            Set<String> next = new HashSet<>();
+            for (String prefix : result) {
+                for (String w : factor) {
+                    next.add(prefix + w);
+                }
+            }
+            result = next;
+        }
+        return result;
+    }
+
+    private Set<String> parseTerm() {
+        Set<String> result = new HashSet<>();
+        if (s.charAt(pos) == '{') {
+            pos++;
+            result = parseUnion();
+            pos++;
+        } else {
+            int start = pos;
+            while (pos < s.length() && Character.isLowerCase(s.charAt(pos))) {
+                pos++;
+            }
+            result.add(s.substring(start, pos));
+        }
+        return result;
+    }
+}
