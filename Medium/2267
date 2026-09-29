@@ -1,0 +1,33 @@
+class Solution {
+    public boolean hasValidPath(char[][] grid) {
+        int m = grid.length, n = grid[0].length;
+        if (((m + n - 1) & 1) == 1 || grid[0][0] == ')' || grid[m - 1][n - 1] == '(') {
+            return false;
+        }
+
+        int half = (m + n - 1) / 2;
+        boolean[][] dp = new boolean[n][half + 1];
+
+        for (int i = 0; i < m; i++) {
+            for (int j = 0; j < n; j++) {
+                int d = grid[i][j] == '(' ? 1 : -1;
+                boolean[] cur = new boolean[half + 1];
+
+                for (int b = 0; b <= half; b++) {
+                    boolean reach;
+                    if (i == 0 && j == 0) {
+                        reach = (b == 0);
+                    } else {
+                        reach = (i > 0 && dp[j][b]) || (j > 0 && dp[j - 1][b]);
+                    }
+                    if (reach) {
+                        int nb = b + d;
+                        if (nb >= 0 && nb <= half) cur[nb] = true;
+                    }
+                }
+                dp[j] = cur;
+            }
+        }
+        return dp[n - 1][0];
+    }
+}
