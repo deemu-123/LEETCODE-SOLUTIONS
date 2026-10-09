@@ -1,0 +1,29 @@
+class Solution {
+    public int minInsertions(String s) {
+        int insertions = 0;  // total insertions made
+        int need = 0;        // number of ')' still needed to close the open '('
+        
+        for (int i = 0; i < s.length(); i++) {
+            char c = s.charAt(i);
+            
+            if (c == '(') {
+                // If 'need' is odd, the previous '(' only has one ')' following it.
+                // Insert one ')' to complete that pair before starting a new '('.
+                if (need % 2 == 1) {
+                    insertions++;
+                    need--;
+                }
+                need += 2;  // each '(' requires two ')'
+            } else {
+                need--;
+                // More ')' than needed: insert a '(' to match it
+                if (need == -1) {
+                    insertions++;  // add a '('
+                    need = 1;      // that '(' needs one more ')' (we already used one)
+                }
+            }
+        }
+        
+        return insertions + need;
+    }
+}
