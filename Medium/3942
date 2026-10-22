@@ -1,0 +1,31 @@
+class Solution {
+    public int minOperations(int[] nums) {
+        int n = nums.length;
+        int best = Integer.MAX_VALUE;
+
+        // Check ascending rotation: nums[i] = (k + i) % n
+        int k = nums[0];
+        boolean asc = true;
+        for (int i = 0; i < n; i++) {
+            if (nums[i] != (k + i) % n) { asc = false; break; }
+        }
+        if (asc) {
+            int c1 = (n - k) % n;
+            int c2 = (k % n) + 2;
+            best = Math.min(best, Math.min(c1, c2));
+        }
+
+        // Check descending rotation: nums[i] = (k - i) mod n
+        boolean desc = true;
+        for (int i = 0; i < n; i++) {
+            if (nums[i] != (((k - i) % n) + n) % n) { desc = false; break; }
+        }
+        if (desc) {
+            int b = (k + 1) % n;          // rotations before the reverse
+            int c = (n - b) % n;          // rotations after the reverse
+            best = Math.min(best, Math.min(b, c) + 1);
+        }
+
+        return best == Integer.MAX_VALUE ? -1 : best;
+    }
+}
