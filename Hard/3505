@@ -1,0 +1,91 @@
+import java.util.*;
+
+class Solution {
+    int m;
+    long[] cnt, sum;
+
+    void update(int i, int c, long v) {
+        for (i++; i <= m; i += i & -i) {
+            cnt[i] += c;
+            sum[i] += v;
+        }
+    }
+
+    // find index (0-based in compressed) of the t-th smallest element (t is 1-based)
+    // returns idx, and fills prefix count/sum of elements strictly before idx
+    long pc, ps;
+    int kth(int t) {
+        int pos = 0;
+        long c = 0, s = 0;
+        int LOG = Integer.highestOneBit(m);
+        for (int step = LOG; step > 0; step >>= 1) {
+            int np = pos + step;
+            if (np <= m && c + cnt[np] < t) {
+                pos = np;
+                c += cnt[np];
+                s += sum[np];
+            }
+        }
+        pc = c;
+        ps = s;
+        return pos; // 0-based compressed index
+    }
+
+    public long minOperations(int[] nums, int x, int k) {
+        int n = nums.length;
+
+        // coordinate compression
+        int[] sorted = nums.clone();
+        Arrays.sort(sorted);
+        int[] vals = Arrays.stream(sorted).distinct().toArray();
+        m = vals.length;
+        cnt = new long[m + 1];
+        sum = new long[m + 1];
+
+        int[] idx = new int[n];
+        for (int i = 0; i < n; i++) {
+            idx[i] = Arrays.binarySearch(vals, nums[i]);
+        }
+
+        int W = n - x + 1;
+        long[] cost = new long[W];
+        long total = 0;
+        int med = (x + 1) / 2;
+
+        for (int i = 0; i < n; i++) {
+            update(idx[i], 1, nums[i]);
+            total += nums[i];
+            if (i >= x) {
+                update(idx[i - x], -1, -nums[i - x]);
+                total -= nums[i - x];
+            }
+            if (i >= x - 1) {
+                int p = kth(med);
+                long median = vals[p];
+                long leftCnt = pc, leftSum = ps;
+                // elements at compressed index p with count; include enough to reach med
+                long take = med - leftCnt; // number of median-valued elements in the left part
+                leftCnt += take;
+                leftSum += take * median;
+                long rightCnt = x - leftCnt;
+                long rightSum = total - leftSum;
+                cost[i - x + 1] = median * leftCnt - leftSum + rightSum - median * rightCnt;
+            }
+        }
+
+        final long INF = Long.MAX_VALUE / 4;
+        long[][] dp = new long[k + 1][n + 1];
+        for (long[] row : dp) Arrays.fill(row, INF);
+        for (int i = 0; i <= n; i++) dp[0][i] = 0;
+
+        for (int j = 1; j <= k; j++) {
+            for (int i = 1; i <= n; i++) {
+                dp[j][i] = dp[j][i - 1];
+                if (i >= x && dp[j - 1][i - x] < INF) {
+                    dp[j][i] = Math.min(dp[j][i], dp[j - 1][i - x] + cost[i - x]);
+                }
+            }
+        }
+        return dp[k][n];
+    }
+}
