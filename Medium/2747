@@ -1,0 +1,36 @@
+import java.util.*;
+
+class Solution {
+    public int[] countServers(int n, int[][] logs, int x, int[] queries) {
+        Arrays.sort(logs, (a, b) -> Integer.compare(a[1], b[1]));
+
+        int m = queries.length;
+        Integer[] idx = new Integer[m];
+        for (int i = 0; i < m; i++) idx[i] = i;
+        Arrays.sort(idx, (a, b) -> Integer.compare(queries[a], queries[b]));
+
+        int[] cnt = new int[n + 1];
+        int distinct = 0;
+        int left = 0, right = 0;
+        int[] ans = new int[m];
+
+        for (int id : idx) {
+            int q = queries[id];
+
+            // add logs with time <= q
+            while (right < logs.length && logs[right][1] <= q) {
+                if (cnt[logs[right][0]]++ == 0) distinct++;
+                right++;
+            }
+
+            // remove logs with time < q - x
+            while (left < right && logs[left][1] < q - x) {
+                if (--cnt[logs[left][0]] == 0) distinct--;
+                left++;
+            }
+
+            ans[id] = n - distinct;
+        }
+        return ans;
+    }
+}
