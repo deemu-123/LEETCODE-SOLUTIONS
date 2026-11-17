@@ -1,0 +1,56 @@
+import java.util.*;
+
+class Solution {
+    public int minimumChanges(String s, int k) {
+        int n = s.length();
+        final int INF = Integer.MAX_VALUE / 2;
+
+        // Divisors (proper) for each length
+        List<Integer>[] divs = new List[n + 1];
+        for (int len = 1; len <= n; len++) {
+            divs[len] = new ArrayList<>();
+            for (int d = 1; d < len; d++) {
+                if (len % d == 0) divs[len].add(d);
+            }
+        }
+
+        // cost[i][j]: min changes to make s[i..j] a semi-palindrome
+        int[][] cost = new int[n][n];
+        for (int i = 0; i < n; i++) {
+            for (int j = i; j < n; j++) {
+                int len = j - i + 1;
+                int best = INF;
+                for (int d : divs[len]) {
+                    int changes = 0;
+                    int m = len / d; // number of elements in each group
+                    for (int r = 0; r < d; r++) {
+                        int lo = 0, hi = m - 1;
+                        while (lo < hi) {
+                            if (s.charAt(i + r + lo * d) != s.charAt(i + r + hi * d)) changes++;
+                            lo++;
+                            hi--;
+                        }
+                    }
+                    best = Math.min(best, changes);
+                }
+                cost[i][j] = best;
+            }
+        }
+
+        // dp[p][i]: min cost to split first i chars into p parts
+        int[][] dp = new int[k + 1][n + 1];
+        for (int[] row : dp) Arrays.fill(row, INF);
+        dp[0][0] = 0;
+
+        for (int p = 1; p <= k; p++) {
+            for (int i = 2 * p; i <= n; i++) { // each part needs length >= 2
+                for (int j = 2 * (p - 1); j <= i - 2; j++) {
+                    if (dp[p - 1][j] >= INF || cost[j][i - 1] >= INF) continue;
+                    dp[p][i] = Math.min(dp[p][i], dp[p - 1][j] + cost[j][i - 1]);
+                }
+            }
+        }
+
+        return dp[k][n];
+    }
+}
