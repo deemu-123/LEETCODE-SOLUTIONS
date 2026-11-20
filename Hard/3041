@@ -1,0 +1,20 @@
+import java.util.Arrays;
+
+class Solution {
+    public int maxSelectedElements(int[] nums) {
+        Arrays.sort(nums);
+        int max = nums[nums.length - 1];
+        int[] dp = new int[max + 3];
+        int ans = 1;
+
+        for (int x : nums) {
+            // x -> x+1 first: reads dp[x], not yet touched by this element
+            dp[x + 1] = Math.max(dp[x + 1], dp[x] + 1);
+            // x stays x: reads dp[x-1]
+            dp[x] = Math.max(dp[x], dp[x - 1] + 1);
+
+            ans = Math.max(ans, Math.max(dp[x], dp[x + 1]));
+        }
+        return ans;
+    }
+}
