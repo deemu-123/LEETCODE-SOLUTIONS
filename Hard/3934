@@ -1,0 +1,53 @@
+import java.util.*;
+
+class Solution {
+    static final long M1 = 1_000_000_007L, M2 = 998_244_353L;
+    long[] p1, p2, pw1, pw2;
+    int[] nums;
+    int n;
+
+    public int smallestUniqueSubarray(int[] nums) {
+        this.nums = nums;
+        n = nums.length;
+        Random rnd = new Random();
+        long b1 = 100_003 + rnd.nextInt(1_000_000);
+        long b2 = 100_003 + rnd.nextInt(1_000_000);
+
+        p1 = new long[n + 1];
+        p2 = new long[n + 1];
+        pw1 = new long[n + 1];
+        pw2 = new long[n + 1];
+        pw1[0] = pw2[0] = 1;
+        for (int i = 0; i < n; i++) {
+            p1[i + 1] = (p1[i] * b1 + nums[i]) % M1;
+            p2[i + 1] = (p2[i] * b2 + nums[i]) % M2;
+            pw1[i + 1] = pw1[i] * b1 % M1;
+            pw2[i + 1] = pw2[i] * b2 % M2;
+        }
+
+        int lo = 1, hi = n; // length n is always unique
+        while (lo < hi) {
+            int mid = (lo + hi) >>> 1;
+            if (hasUnique(mid)) hi = mid;
+            else lo = mid + 1;
+        }
+        return lo;
+    }
+
+    private boolean hasUnique(int L) {
+        int m = n - L + 1;
+        long[] hs = new long[m];
+        for (int i = 0; i < m; i++) {
+            long h1 = (p1[i + L] - p1[i] * pw1[L] % M1 + M1) % M1;
+            long h2 = (p2[i + L] - p2[i] * pw2[L] % M2 + M2) % M2;
+            hs[i] = (h1 << 32) | h2;
+        }
+        Arrays.sort(hs);
+        for (int i = 0; i < m; i++) {
+            boolean samePrev = i > 0 && hs[i] == hs[i - 1];
+            boolean sameNext = i + 1 < m && hs[i] == hs[i + 1];
+            if (!samePrev && !sameNext) return true;
+        }
+        return false;
+    }
+}
