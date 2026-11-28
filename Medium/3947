@@ -1,0 +1,44 @@
+import java.util.*;
+
+class Solution {
+    public long maximumSaleItems(int[][] items, int budget) {
+        int n = items.length;
+
+        // cnt[v] = number of items with factor v
+        int[] cnt = new int[n + 1];
+        for (int[] it : items) cnt[it[0]]++;
+
+        // mult[d] = number of items whose factor is a multiple of d
+        long[] mult = new long[n + 1];
+        for (int d = 1; d <= n; d++) {
+            if (cnt[d] == 0) continue;
+            for (int k = d; k <= n; k += d) mult[d] += cnt[k];
+        }
+
+        long m = Long.MAX_VALUE;
+        for (int[] it : items) m = Math.min(m, it[1]);
+
+        // keep items with free-copy potential and price < 2m; encode (price, index) to sort
+        List<Long> list = new ArrayList<>();
+        for (int i = 0; i < n; i++) {
+            long g = mult[items[i][0]] - 1;
+            long p = items[i][1];
+            if (g > 0 && p < 2 * m) {
+                list.add((p << 20) | i);
+            }
+        }
+        Collections.sort(list);
+
+        long rem = budget, a = 0;
+        for (long code : list) {
+            int i = (int) (code & ((1 << 20) - 1));
+            long p = items[i][1];
+            long g = mult[items[i][0]] - 1;
+            long k = Math.min(g, rem / p);
+            a += k;
+            rem -= k * p;
+            if (k < g) break; // later items cost at least as much, none are affordable
+        }
+        return 2 * a + rem / m;
+    }
+}
